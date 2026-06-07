@@ -1,0 +1,6 @@
+include README.md LICENSE
+recursive-include petpooja/conf *.json
+recursive-include petpooja/sql *.sql
+recursive-include petpooja/data *.parquet
+recursive-include petpooja/app *.yaml *.txt *.json *.py
+recursive-include petpooja/app/backend/static *

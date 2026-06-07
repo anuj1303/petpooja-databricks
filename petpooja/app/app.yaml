@@ -1,0 +1,24 @@
+command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+env:
+  - name: PP_CATALOG
+    value: "{{CATALOG}}"
+  - name: PP_SCHEMA
+    value: "{{SCHEMA}}"
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: "sql-warehouse"
+  - name: LAKEBASE_HOST
+    value: "{{LAKEBASE_HOST}}"
+  - name: LAKEBASE_DB
+    value: "{{LAKEBASE_DATABASE}}"
+
+resources:
+  - name: sql-warehouse
+    sql_warehouse:
+      id: "{{WAREHOUSE_ID}}"
+      permission: "CAN_USE"
+  - name: petpooja-ops-db
+    database:
+      instance_name: "{{LAKEBASE_INSTANCE}}"
+      database_name: "{{LAKEBASE_DATABASE}}"
+      permission: "CAN_CONNECT_AND_CREATE"

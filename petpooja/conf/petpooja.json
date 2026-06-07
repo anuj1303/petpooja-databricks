@@ -1,0 +1,59 @@
+{
+  "name": "petpooja",
+  "category": "saas-genai",
+  "title": "Petpooja — Agentic Restaurant Profit Concierge",
+  "description": "An end-to-end agentic restaurant-POS demo tailored to the Indian market. Provisions a Unity Catalog POS dataset (multi-outlet owner: 42k orders, menu, wastage, staff), a Lakebase (Postgres) operational store, and a React + FastAPI owner dashboard with the Profit Concierge — an agentic multi-agent supervisor (POS Analyst / Profit-Advisor / Vernacular-Sarvam / Action agents) that answers in Hinglish with voice. Powered by Databricks.",
+  "bundle": true,
+  "tags": ["genai", "agents", "lakebase", "apps", "restaurant", "pos", "hinglish", "voice", "india"],
+
+  "defaults": {
+    "catalog": "main",
+    "schema": "petpooja_pos",
+    "volume": "load_data",
+    "vs_endpoint": "unused",
+    "lakebase_instance": "petpooja-orders",
+    "lakebase_database": "petpooja",
+    "app_name": "petpooja-profit",
+    "genie_title": "unused",
+    "dashboard_title": "unused",
+    "embedding_model": "databricks-gte-large-en",
+    "llm_model": "databricks-claude-sonnet-4-6"
+  },
+
+  "data": {
+    "tables": [
+      {"name": "outlets",     "parquet": "data/outlets.parquet"},
+      {"name": "menu_items",  "parquet": "data/menu_items.parquet"},
+      {"name": "orders",      "parquet": "data/orders.parquet"},
+      {"name": "order_items", "parquet": "data/order_items.parquet"},
+      {"name": "wastage",     "parquet": "data/wastage.parquet"},
+      {"name": "staff",       "parquet": "data/staff.parquet"}
+    ],
+    "setup_sql": "sql/setup.sql",
+    "row_counts": {"orders": 42000, "order_items": 118680, "menu_items": 40, "outlets": 4}
+  },
+
+  "lakebase": {
+    "instance_var": "lakebase_instance",
+    "database_var": "lakebase_database",
+    "capacity": "CU_1",
+    "schema_sql": "sql/lakebase_schema.sql",
+    "seed_dir": "data/lakebase",
+    "seed_order": []
+  },
+
+  "app": {
+    "name_var": "app_name",
+    "source": "app",
+    "entrypoint": "backend.main:app",
+    "resources": [
+      {"name": "sql-warehouse", "type": "sql_warehouse", "permission": "CAN_USE"},
+      {"name": "petpooja-ops-db", "type": "database", "permission": "CAN_CONNECT_AND_CREATE"}
+    ],
+    "grants": [
+      "GRANT USE CATALOG ON CATALOG {{CATALOG}} TO `{{APP_SP}}`",
+      "GRANT USE SCHEMA  ON SCHEMA  {{CATALOG}}.{{SCHEMA}} TO `{{APP_SP}}`",
+      "GRANT SELECT      ON SCHEMA  {{CATALOG}}.{{SCHEMA}} TO `{{APP_SP}}`"
+    ]
+  }
+}
